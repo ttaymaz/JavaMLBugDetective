@@ -8,6 +8,8 @@ import weka.core.Instances;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -33,10 +35,18 @@ import java.util.Locale;
  *
  * The seed sets the RandomForest seed only; the splits are deterministic.
  *
+ * Optional label-maturity window (maturityDays > 0): test instances whose
+ * commit date lies within maturityDays before the latest commit date of the
+ * project's data are removed from every test block. SZZ can label a change
+ * as bug-introducing only once its fix has been committed, so the labels of
+ * the most recent changes are the least complete. Training data and block
+ * boundaries are unchanged; a block left without test instances is skipped.
+ * The scheme column then reads e.g. "rolling-m365".
+ *
  * Feature sets: static, process, hybrid, or any of these with
  * "-minus-FEATURE" appended (e.g. hybrid-minus-AGE).
  *
- * Usage: java org.tymz.main.TemporalValidationExperiment <project> <featureset> <rolling|holdout> <seed>
+ * Usage: java org.tymz.main.TemporalValidationExperiment <project> <featureset> <rolling|holdout> <seed> [maturityDays]
  * Prints one CSV row to stdout:
  *   project,featureset,scheme,seed,tp,fp,tn,fn,precision,recall,f1,mcc,roc_auc,pr_auc
  * and one line per train/test step to stderr:
@@ -58,14 +68,16 @@ public class TemporalValidationExperiment {
     private static final double HOLDOUT_TRAIN_FRACTION = 0.8;
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 4) {
-            System.err.println("Usage: TemporalValidationExperiment <project> <featureset> <rolling|holdout> <seed>");
+        if (args.length != 4 && args.length != 5) {
+            System.err.println("Usage: TemporalValidationExperiment <project> <featureset> <rolling|holdout> <seed> [maturityDays]");
             System.exit(1);
         }
         String project = args[0];
         String featureSet = args[1];
         String scheme = args[2];
         int seed = Integer.parseInt(args[3]);
+        int maturityDays = args.length == 5 ? Integer.parseInt(args[4]) : 0;
+        String schemeLabel = maturityDays > 0 ? scheme + "-m" + maturityDays : scheme;
 
         Instances data = CrossValidationExperiment.selectFeatures(
             CrossValidationExperiment.loadDataset(ARFF_DIR + project + "-dataset.arff"),
@@ -75,6 +87,9 @@ public class TemporalValidationExperiment {
         Integer[] order = new Integer[data.numInstances()];
         for (int i = 0; i < order.length; i++) order[i] = i;
         Arrays.sort(order, Comparator.comparing((Integer i) -> dates[i]).thenComparing(i -> i));
+
+        String testCutoff = LocalDateTime.parse(dates[order[order.length - 1]])
+            .minusDays(maturityDays).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
 
         List<Integer> cuts = new ArrayList<>();
         switch (scheme) {
@@ -105,7 +120,16 @@ public class TemporalValidationExperiment {
             int trainEnd = cuts.get(k);
             int testEnd = cuts.get(k + 1);
             Instances train = subset(data, order, 0, trainEnd);
-            Instances test = subset(data, order, trainEnd, testEnd);
+            Instances test = new Instances(data, testEnd - trainEnd);
+            String firstTestDate = null;
+            String lastTestDate = null;
+            for (int i = trainEnd; i < testEnd; i++) {
+                if (maturityDays > 0 && dates[order[i]].compareTo(testCutoff) > 0) continue;
+                test.add(data.instance(order[i]));
+                if (firstTestDate == null) firstTestDate = dates[order[i]];
+                lastTestDate = dates[order[i]];
+            }
+            if (test.numInstances() == 0) continue;
 
             CostSensitiveClassifier model = buildModel(seed);
             model.buildClassifier(train);
@@ -120,14 +144,14 @@ public class TemporalValidationExperiment {
             }
             System.err.printf(Locale.US, "STEP,%d,%d,%d,%d,%s,%s,%.4f,%.4f,%.4f%n",
                 k + 1, train.numInstances(), test.numInstances(), testPositives,
-                dates[order[trainEnd]], dates[order[testEnd - 1]],
+                firstTestDate, lastTestDate,
                 step.matthewsCorrelationCoefficient(positiveClassIndex),
                 step.areaUnderROC(positiveClassIndex),
                 step.areaUnderPRC(positiveClassIndex));
         }
 
         System.out.printf(Locale.US, "%s,%s,%s,%d,%.1f,%.1f,%.1f,%.1f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f%n",
-            project, featureSet, scheme, seed,
+            project, featureSet, schemeLabel, seed,
             pooled.numTruePositives(positiveClassIndex),
             pooled.numFalsePositives(positiveClassIndex),
             pooled.numTrueNegatives(positiveClassIndex),
