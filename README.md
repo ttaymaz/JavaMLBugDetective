@@ -175,6 +175,31 @@ The package includes:
 - Framework source code snapshot
 - Replication instructions
 
+### Running the experiment runners
+
+The single-cell experiment runners in `org.tymz.main` (e.g. `SignificanceExperiment`,
+`CrossValidationExperiment`, `TemporalValidationExperiment`, `CrossProjectExperiment`,
+`StructuredNoiseExperiment`) read the frozen datasets from a data directory with this layout,
+which is the `datasets/` folder of the replication package:
+
+```
+<data dir>/arff/<project>-dataset.arff
+<data dir>/revision_metadata/<project>-revisions.csv
+```
+
+The data directory defaults to `data/` and is set with the `JML_DATA_DIR` environment variable
+or the `-Djml.data.dir` system property (see `org.tymz.config.DataPaths`). For example:
+
+```bash
+mvn compile
+export JML_DATA_DIR=/path/to/replication-package/datasets
+CP="target/classes:$(mvn -q dependency:build-classpath -Dmdep.outputFile=/dev/stdout | tail -1)"
+java -cp "$CP" org.tymz.main.TemporalValidationExperiment gson hybrid rolling 1
+```
+
+The parallel drivers (`run_*_parallel.sh`, `run_cells_parallel.sh`) pass `JML_DATA_DIR` on to
+every run.
+
 ---
 
 ## 📖 Citation

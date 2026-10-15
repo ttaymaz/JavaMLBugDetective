@@ -1,5 +1,7 @@
 package org.tymz.main;
 
+import org.tymz.config.DataPaths;
+
 import weka.classifiers.CostMatrix;
 import weka.classifiers.Evaluation;
 import weka.classifiers.meta.CostSensitiveClassifier;
@@ -62,9 +64,8 @@ import java.util.Random;
  */
 public class StructuredNoiseExperiment {
 
-    private static final String ARFF_DIR = "../jml-research/datasets/JML-BugDB-v1.1/arff/";
-    private static final String METADATA_DIR =
-        "../jml-research/paper/paper1_IST_methodology/r2_experiments/revision_metadata/";
+    private static final String ARFF_DIR = DataPaths.arffDir();
+    private static final String METADATA_DIR = DataPaths.metadataDir();
     private static final String ROW_ID = "ROW_ID";
     private static final int FOLDS = 10;
 

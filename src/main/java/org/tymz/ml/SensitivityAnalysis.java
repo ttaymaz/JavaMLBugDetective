@@ -1,5 +1,7 @@
 package org.tymz.ml;
 
+import org.tymz.config.DataPaths;
+
 import weka.classifiers.Evaluation;
 import weka.classifiers.meta.CostSensitiveClassifier;
 import weka.classifiers.trees.RandomForest;
@@ -42,7 +44,7 @@ public class SensitivityAnalysis {
     // Frozen, paper-canonical datasets (byte-identical to zenodo_package/datasets/*.csv).
     // Do NOT point this at a freshly re-mined dataset -- row counts are not
     // guaranteed to match a live re-mine of the source repositories.
-    private static final String BASE_DIR = "../jml-research/datasets/JML-BugDB-v1.1/arff/";
+    private static final String BASE_DIR = DataPaths.arffDir();
 
     public static void main(String[] args) throws Exception {
         if (args.length != 3) {

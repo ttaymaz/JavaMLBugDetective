@@ -1,5 +1,7 @@
 package org.tymz.main;
 
+import org.tymz.config.DataPaths;
+
 import weka.classifiers.CostMatrix;
 import weka.classifiers.Evaluation;
 import weka.classifiers.meta.CostSensitiveClassifier;
@@ -35,7 +37,7 @@ import java.util.Locale;
  */
 public class CrossProjectExperiment {
 
-    private static final String ARFF_DIR = "../jml-research/datasets/JML-BugDB-v1.1/arff/";
+    private static final String ARFF_DIR = DataPaths.arffDir();
 
     public static void main(String[] args) throws Exception {
         if (args.length != 5) {

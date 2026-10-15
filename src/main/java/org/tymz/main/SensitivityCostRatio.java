@@ -1,5 +1,7 @@
 package org.tymz.main;
 
+import org.tymz.config.DataPaths;
+
 import weka.classifiers.Evaluation;
 import weka.classifiers.meta.CostSensitiveClassifier;
 import weka.classifiers.trees.RandomForest;
@@ -34,7 +36,7 @@ public class SensitivityCostRatio {
         "NR", "NDEV", "AGE", "EXP", "LINES_ADDED", "LINES_DELETED", "HUNK_COUNT"
     };
 
-    private static final String BASE_DIR = "../jml-research/datasets/JML-BugDB-v1.1/arff/";
+    private static final String BASE_DIR = DataPaths.arffDir();
     private static final int CV_SEED = 42; // matches FeatureAblationStudy.java's verification seed
 
     public static void main(String[] args) throws Exception {

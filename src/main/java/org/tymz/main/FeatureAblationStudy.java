@@ -1,5 +1,7 @@
 package org.tymz.main;
 
+import org.tymz.config.DataPaths;
+
 import weka.classifiers.Evaluation;
 import weka.classifiers.meta.CostSensitiveClassifier;
 import weka.classifiers.trees.RandomForest;
@@ -28,7 +30,7 @@ import java.util.Random;
  * positive-class-index resolution, no SMOTE.
  *
  * Reads the frozen, paper-canonical ARFF dataset snapshot at
- * jml-research/datasets/JML-BugDB-v1.1/arff/.
+ * the directory given by org.tymz.config.DataPaths.
  *
  * @author Turgay TAYMAZ
  * @author Assoc. Prof. Dr. Kökten Ulaş BIRANT (Advisor)
@@ -51,9 +53,9 @@ public class FeatureAblationStudy {
 
     public static void main(String[] args) {
         String[] datasetPaths = {
-            "../jml-research/datasets/JML-BugDB-v1.1/arff/gson-dataset.arff",
-            "../jml-research/datasets/JML-BugDB-v1.1/arff/kafka-dataset.arff",
-            "../jml-research/datasets/JML-BugDB-v1.1/arff/commons-io-dataset.arff"
+            DataPaths.arffDir() + "gson-dataset.arff",
+            DataPaths.arffDir() + "kafka-dataset.arff",
+            DataPaths.arffDir() + "commons-io-dataset.arff"
         };
 
         String[] projectNames = {"Gson", "Kafka", "Commons-IO"};

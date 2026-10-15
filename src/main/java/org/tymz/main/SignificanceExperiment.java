@@ -1,5 +1,7 @@
 package org.tymz.main;
 
+import org.tymz.config.DataPaths;
+
 import weka.classifiers.Evaluation;
 import weka.classifiers.meta.CostSensitiveClassifier;
 import weka.classifiers.trees.RandomForest;
@@ -27,7 +29,7 @@ import java.util.Random;
  *     Process: NR/NDEV/AGE/EXP/LINES_ADDED/LINES_DELETED/HUNK_COUNT)
  *   - CostSensitiveClassifier, 10:1 cost matrix (FN:FP), no SMOTE
  *   - RandomForest(100 trees), 10-fold cross-validation
- *   - Frozen, paper-canonical ARFF datasets (jml-research/datasets/JML-BugDB-v1.1/arff/)
+ *   - Frozen, paper-canonical ARFF datasets (see org.tymz.config.DataPaths)
  *
  * Seed varies BOTH the RandomForest's internal seed and the CV fold-assignment
  * seed (there is no SMOTE component to vary in this verified pipeline).
@@ -52,7 +54,7 @@ public class SignificanceExperiment {
         "NR", "NDEV", "AGE", "EXP", "LINES_ADDED", "LINES_DELETED", "HUNK_COUNT"
     };
 
-    private static final String BASE_DIR = "../jml-research/datasets/JML-BugDB-v1.1/arff/";
+    private static final String BASE_DIR = DataPaths.arffDir();
 
     public static void main(String[] args) throws Exception {
         if (args.length != 3) {

@@ -1,5 +1,7 @@
 package org.tymz.main;
 
+import org.tymz.config.DataPaths;
+
 import weka.classifiers.CostMatrix;
 import weka.classifiers.Evaluation;
 import weka.classifiers.meta.CostSensitiveClassifier;
@@ -60,9 +62,8 @@ import java.util.Locale;
  */
 public class TemporalValidationExperiment {
 
-    private static final String ARFF_DIR = "../jml-research/datasets/JML-BugDB-v1.1/arff/";
-    private static final String METADATA_DIR =
-        "../jml-research/paper/paper1_IST_methodology/r2_experiments/revision_metadata/";
+    private static final String ARFF_DIR = DataPaths.arffDir();
+    private static final String METADATA_DIR = DataPaths.metadataDir();
 
     private static final int ROLLING_BLOCKS = 10;
     private static final double HOLDOUT_TRAIN_FRACTION = 0.8;
