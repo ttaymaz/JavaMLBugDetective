@@ -111,6 +111,13 @@ public class CrossValidationExperiment {
     }
 
     static String[] resolveFeatures(String featureSet) {
+        int plus = featureSet.indexOf("-plus-");
+        if (plus >= 0) {
+            // e.g. hybrid-plus-STATIC_MISSING: the base set plus one extra attribute of the dataset
+            List<String> features = new ArrayList<>(Arrays.asList(resolveFeatures(featureSet.substring(0, plus))));
+            features.add(featureSet.substring(plus + "-plus-".length()));
+            return features.toArray(new String[0]);
+        }
         String base = featureSet;
         String dropped = null;
         int idx = featureSet.indexOf("-minus-");
