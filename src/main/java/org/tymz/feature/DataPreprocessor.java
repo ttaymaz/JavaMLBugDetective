@@ -12,6 +12,7 @@ import weka.core.Attribute;
 import weka.core.DenseInstance;
 import weka.core.Instance;
 import weka.core.Instances;
+import weka.core.Utils;
 import weka.core.converters.ArffSaver;
 
 import java.io.File;
@@ -328,23 +329,23 @@ public class DataPreprocessor {
                 instance.setValue(attrIndex++, value);
             }
             
-            // Set static metrics values (use default values if not available in database)
+            // Set static metrics values; a metric not in the database is a missing value
             for (String metric : STATIC_METRICS) {
-                double value = revision.metrics.getOrDefault(metric, getDefaultStaticMetricValue(metric));
-                instance.setValue(attrIndex++, value);
+                instance.setValue(attrIndex++, staticValue(revision, metric));
             }
             
             // Calculate and set derived ratio metrics
             double linesAdded = revision.metrics.getOrDefault("LINES_ADDED", 0.0);
             double linesDeleted = revision.metrics.getOrDefault("LINES_DELETED", 0.0);
-            double ncss = revision.metrics.getOrDefault("NCSS_CLASS", 1.0); // Default to 1 to avoid division by zero
+            double ncss = staticValue(revision, "NCSS_CLASS");
 
             // 1. Change Delta
             instance.setValue(attrIndex++, linesAdded - linesDeleted);
 
             // 2. Relative Churn
             double totalChurn = linesAdded + linesDeleted;
-            double relativeChurn = (ncss > 0) ? totalChurn / ncss : 0.0;
+            double relativeChurn = Utils.isMissingValue(ncss) ? Utils.missingValue()
+                    : (ncss > 0) ? totalChurn / ncss : 0.0; // missing if NCSS_CLASS is missing
             instance.setValue(attrIndex++, relativeChurn);
 
             // 3. Deletion Ratio
@@ -609,22 +610,12 @@ public class DataPreprocessor {
     }
     
     /**
-     * Provides reasonable default values for static metrics when they are not available
-     * in the database (e.g., due to PMD analysis failures).
-     * @param metricName Name of the static metric
-     * @return Default value for the metric
+     * Value of a static metric, or Weka's missing value if the metric was not computed for this
+     * file revision (see StaticMetricsCalculator). No defaults are substituted.
      */
-    private double getDefaultStaticMetricValue(String metricName) {
-        return switch (metricName) {
-            case "WMC" -> 5.0;          // Weighted Methods per Class
-            case "TCC" -> 0.6;          // Tight Class Cohesion
-            case "RFC" -> 8.0;          // Response for Class
-            case "LCOM" -> 2.0;         // Lack of Cohesion in Methods
-            case "CBO" -> 3.0;          // Coupling Between Objects
-            case "NCSS_CLASS" -> 25.0;  // Non-Commenting Source Statements (Class)
-            case "CYCLO_SUM" -> 10.0;   // Total Cyclomatic Complexity
-            default -> 1.0;             // Generic default
-        };
+    private static double staticValue(FileRevisionData revision, String metricName) {
+        Double v = revision.metrics.get(metricName);
+        return v == null ? Utils.missingValue() : v;
     }
     
     /**
@@ -1027,18 +1018,19 @@ public class DataPreprocessor {
                 values[attrIndex++] = revision.metrics.getOrDefault(metric, 0.0);
             }
             
-            // Add static metrics with defaults
+            // Add static metrics; a metric not in the database is a missing value
             for (String metric : STATIC_METRICS) {
-                values[attrIndex++] = revision.metrics.getOrDefault(metric, getDefaultStaticMetricValue(metric));
+                values[attrIndex++] = staticValue(revision, metric);
             }
             
             // Add derived metrics
             double linesAdded = revision.metrics.getOrDefault("LINES_ADDED", 0.0);
             double linesDeleted = revision.metrics.getOrDefault("LINES_DELETED", 0.0);
-            double ncssClass = revision.metrics.getOrDefault("NCSS_CLASS", getDefaultStaticMetricValue("NCSS_CLASS"));
+            double ncssClass = staticValue(revision, "NCSS_CLASS");
             
             values[attrIndex++] = linesAdded - linesDeleted; // CHANGE_DELTA
-            values[attrIndex++] = ncssClass > 0 ? (linesAdded + linesDeleted) / ncssClass : 0.0; // RELATIVE_CHURN
+            values[attrIndex++] = Utils.isMissingValue(ncssClass) ? Utils.missingValue()
+                    : ncssClass > 0 ? (linesAdded + linesDeleted) / ncssClass : 0.0; // RELATIVE_CHURN
             values[attrIndex++] = (linesAdded + linesDeleted) > 0 ? linesDeleted / (linesAdded + linesDeleted) : 0.0; // DELETION_RATIO
             
             // Class value - SET TO MISSING (this is what we want to predict!)

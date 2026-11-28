@@ -250,6 +250,21 @@ public class DatabaseManager {
         return -1;
     }
     
+    /** File revisions recorded for a commit, as id -> file path, in id order. */
+    public java.util.Map<Long, String> getFileRevisionsOfCommit(String commitHash) throws SQLException {
+        String sql = "SELECT id, file_path FROM file_revisions WHERE commit_hash = ? ORDER BY id";
+        java.util.Map<Long, String> revisions = new java.util.LinkedHashMap<>();
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setString(1, commitHash);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    revisions.put(rs.getLong("id"), rs.getString("file_path"));
+                }
+            }
+        }
+        return revisions;
+    }
+
     public List<String> getAllFilePaths() throws SQLException {
         String sql = "SELECT DISTINCT file_path FROM file_revisions ORDER BY file_path";
         List<String> filePaths = new ArrayList<>();
