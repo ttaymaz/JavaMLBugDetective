@@ -32,16 +32,16 @@ chmod +x clean_and_run.sh
 ## ✨ Key Features
 
 - **SZZ Algorithm**: Identifies bug-introducing commits via enhanced pattern matching
-- **Version-Based Validation**: The framework supports Git-tag-based chronological evaluation as a configurable strategy (`ml.validation.strategy=version-based`); the accompanying paper's reported results use random 10-fold cross-validation instead, not this strategy — see the paper for the evaluation protocol actually used.
+- **Version-Based Validation**: The framework supports Git-tag-based chronological evaluation as a configurable strategy (`ml.validation.strategy=version-based`); the accompanying paper's reported results use random 10-fold cross-validation instead, not this strategy; see the paper for the evaluation protocol actually used.
 - **Hybrid Metrics**: Combines process, static, and diff/churn metrics (the accompanying paper counts the diff/churn metrics below among its 7 process metrics, for a 7 static + 7 process split of the same 14 features)
   - Process: NR, NDEV, AGE, EXP
-  - Static (CK suite): WMC, TCC, RFC, LCOM, CBO, NCSS_CLASS, CYCLO_SUM
+  - Static: WMC, TCC, RFC, LCOM, CBO, NCSS_CLASS, CYCLO_SUM, computed with PMD 7.16.0 for each file's main type (RFC and LCOM by the Chidamber and Kemerer definitions); metrics that cannot be computed are stored as missing values, without defaults
   - Diff/Churn: LINES_ADDED, LINES_DELETED, HUNK_COUNT
 - **ML Pipeline**: RandomForest, J48, NaiveBayes, SMO (via Weka)
 - **Class Balancing**: SMOTE and ClassBalancer
 - **Cost-Sensitive Learning**: Configurable FN/FP cost matrix
 - **Automated Reporting**: Scientific validation and prediction reports
-- **Measured Efficiency**: The full three-project pipeline (SZZ labeling, feature extraction, training) runs in 30.6 minutes end-to-end, no GPU required
+- **Measured Efficiency**: The full three-project pipeline (SZZ labeling, feature extraction, training) runs in 30.5 minutes end-to-end, no GPU required
 
 ---
 
@@ -170,10 +170,20 @@ The **JML-BugDB** dataset and complete replication package are permanently archi
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.18161122.svg)](https://doi.org/10.5281/zenodo.18161122)
 
 The package includes:
-- JML-BugDB dataset (91,633 instances across 3 Java projects)
+- JML-BugDB dataset (91,633 instances across 3 Java projects; v2.0 from replication package v6 on)
 - Manual validation data and methodology
 - Framework source code snapshot
 - Replication instructions
+
+### Versions
+
+| Tag | Replication package | Dataset | Static metrics |
+|---|---|---|---|
+| `v2.0.0` | Zenodo v6 | JML-BugDB v2.0 | PMD 7.16.0, standard definitions, missing values not imputed |
+| `v1.0.0` | Zenodo v4 and v5 | JML-BugDB v1.0 | earlier computation: RFC, LCOM, CBO, and CYCLO_SUM derived from the method count, fixed defaults for missing values (superseded) |
+
+To reproduce the results of the revised paper, use tag `v2.0.0`. Later releases that change any
+computed value will get a new major version.
 
 ### Running the experiment runners
 
@@ -221,8 +231,8 @@ If you use this work in your research, please cite:
 
 ## 👥 Authors
 
-**Turgay Taymaz** — Developer & Researcher  
-**Assoc. Prof. Dr. Kökten Ulaş Birant** — Advisor
+**Turgay Taymaz**, Developer & Researcher  
+**Assoc. Prof. Dr. Kökten Ulaş Birant**, Advisor
 
 Dokuz Eylül University, The Graduate School of Natural and Applied Sciences
 
