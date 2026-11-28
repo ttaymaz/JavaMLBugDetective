@@ -55,14 +55,34 @@ public class StaticMetricsCalculator {
                     if (content == null) {
                         continue; // file does not exist at this commit (e.g. a deletion): all missing
                     }
-                    StandardStaticMetrics.Result r = metrics.compute(filePath, content);
-                    for (Map.Entry<String, Double> m : r.values.entrySet()) {
-                        dbManager.insertMetric(rev.getKey(), m.getKey(), m.getValue(), "STATIC");
-                    }
+                    saveMetrics(rev.getKey(), filePath, content);
                 }
             }
         } catch (SQLException e) {
             System.err.println("Error storing static metrics at commit " + commit.getName().substring(0, 7) + ": " + e.getMessage());
+        }
+    }
+
+    /**
+     * Computes the static metrics of one file revision from its content and stores those that can
+     * be computed; the file revision is recorded first if it is not yet in the database.
+     */
+    public void analyzeAndSaveMetrics(String commitHash, String filePath, String fileContent) {
+        try {
+            long fileRevisionId = dbManager.getFileRevisionId(filePath, commitHash);
+            if (fileRevisionId == -1) {
+                fileRevisionId = dbManager.insertFileRevision(filePath, commitHash, "ADD", 0, 0);
+            }
+            saveMetrics(fileRevisionId, filePath, fileContent);
+        } catch (SQLException e) {
+            System.err.println("Error storing static metrics for " + filePath + ": " + e.getMessage());
+        }
+    }
+
+    private void saveMetrics(long fileRevisionId, String filePath, String content) throws SQLException {
+        StandardStaticMetrics.Result r = metrics.compute(filePath, content);
+        for (Map.Entry<String, Double> m : r.values.entrySet()) {
+            dbManager.insertMetric(fileRevisionId, m.getKey(), m.getValue(), "STATIC");
         }
     }
 
