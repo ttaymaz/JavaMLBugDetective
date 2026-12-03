@@ -179,7 +179,7 @@ The package includes:
 
 | Tag | Replication package | Dataset | Static metrics |
 |---|---|---|---|
-| `v2.0.0` | Zenodo v6 | JML-BugDB v2.0 | PMD 7.16.0, standard definitions, missing values not imputed |
+| `v2.0.0` | Zenodo v6 and v7 | JML-BugDB v2.0 | PMD 7.16.0, standard definitions, missing values not imputed |
 | `v1.0.0` | Zenodo v4 and v5 | JML-BugDB v1.0 | earlier computation: RFC, LCOM, CBO, and CYCLO_SUM derived from the method count, fixed defaults for missing values (superseded) |
 
 To reproduce the results of the revised paper, use tag `v2.0.0`. Later releases that change any
@@ -254,4 +254,4 @@ This project is released under the [MIT License](LICENSE).
 
 ---
 
-**Last Updated**: November 2026
+**Last Updated**: December 2026
